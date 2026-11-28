@@ -1,4 +1,5 @@
 import { Table, TableBody, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { TableSkeleton } from "@/components/skeletons/table-skeleton"
 import { TaskRow } from "./task-row"
 import { TasksWithAssignees } from "@/types/types"
 
@@ -10,6 +11,7 @@ interface TaskTableProps {
   selectedIds?: string[],
   onToggleSelect?: (id: string) => void,
   onToggleAll?: () => void,
+  loading?: boolean,
 }
 
 export function TaskTable({
@@ -20,7 +22,18 @@ export function TaskTable({
   selectedIds = [],
   onToggleSelect,
   onToggleAll,
+  loading = false,
 }: TaskTableProps) {
+  if (loading) {
+    return (
+      <TableSkeleton
+        rows={10}
+        selectable={selectable}
+        columns={["w-44", "w-24", "w-20", "w-16", "w-20", "w-16"]}
+      />
+    )
+  }
+
   if (tasksWithAssignees.length === 0) {
     return (
       <div className="text-center py-12">

@@ -1,6 +1,7 @@
 "use client"
 
 import { MyTaskRow } from "./ui/my-task-row"
+import { TableSkeleton } from "@/components/skeletons/table-skeleton"
 import { useRouter } from "next/navigation"
 import { TasksWithAssignees, UserTypeNew } from "@/types/types"
 
@@ -10,10 +11,15 @@ interface MyTasksTableProps {
   workspaceId: string,
   currentUser: UserTypeNew
   onTaskSelect: (task: TasksWithAssignees) => void
+  loading?: boolean
 }
 
-export function MyTasksTable({ tasks, currentUserRole, currentUser, workspaceId, onTaskSelect }: MyTasksTableProps) {
+export function MyTasksTable({ tasks, currentUserRole, currentUser, workspaceId, onTaskSelect, loading = false }: MyTasksTableProps) {
   const router = useRouter()
+
+  if (loading) {
+    return <TableSkeleton rows={8} columns={["w-56", "w-20", "w-20", "w-24"]} />
+  }
 
   return (
     <div className="rounded-2xl border border-border/60 bg-card overflow-x-scroll sm:overflow-hidden shadow-sm mt-10">

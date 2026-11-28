@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, useTransition } from "react"
 import { Search, X } from "lucide-react"
 import { useSearchParams, usePathname, useRouter } from "next/navigation"
 
@@ -34,12 +34,23 @@ const sorts: { value: TaskSort; label: string }[] = [
   { value: "title", label: "Title: A to Z" },
 ]
 
-export function FilterBar({ users }: { users: UserTypeNew[] }) {
+export function FilterBar({
+  users,
+  onPendingChange,
+}: {
+  users: UserTypeNew[]
+  onPendingChange?: (pending: boolean) => void
+}) {
   const { t } = useLocale()
   const searchParams = useSearchParams();
   const pathname = usePathname();
   const { replace } = useRouter()
+  const [isPending, startTransition] = useTransition()
   const mounted = useRef(false)
+
+  useEffect(() => {
+    onPendingChange?.(isPending)
+  }, [isPending, onPendingChange])
 
   const [selectedStatus, setSelectedStatus] = useState<TaskStatus | "">(
     taskStatusSchema.safeParse(searchParams.get("status")).data ?? "",
@@ -90,7 +101,9 @@ export function FilterBar({ users }: { users: UserTypeNew[] }) {
     // Changing a filter invalidates the current page.
     params.delete("page")
 
-    replace(`${pathname}?${params.toString()}`, { scroll: false })
+    startTransition(() => {
+      replace(`${pathname}?${params.toString()}`, { scroll: false })
+    })
     // searchParams is read at render time only: reacting to its changes here
     // would immediately strip the page parameter after paging.
     // eslint-disable-next-line react-hooks/exhaustive-deps

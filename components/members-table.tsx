@@ -1,16 +1,22 @@
 "use client"
 
 import { UserTypeNew, UserWithRole } from "@/types/types"
+import { TableSkeleton } from "@/components/skeletons/table-skeleton"
 import { MembersTableRow } from "./members-table-row"
 
 interface MembersTableProps {
     members: UserWithRole[],
     user: UserTypeNew,
     currentUserRole: string | null,
-    workspaceId: string
+    workspaceId: string,
+    loading?: boolean
 }
 
-export function MembersTable({ members, workspaceId, currentUserRole, user }: MembersTableProps) {
+export function MembersTable({ members, workspaceId, currentUserRole, user, loading = false }: MembersTableProps) {
+
+    if (loading) {
+        return <TableSkeleton rows={6} columns={["w-40", "w-52", "w-24", "w-20"]} />
+    }
 
     return (
         <>  

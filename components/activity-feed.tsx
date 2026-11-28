@@ -5,6 +5,7 @@ import { Loader2 } from "lucide-react"
 
 import { getWorkspaceActivity } from "@/actions/activity"
 import { ActivityLogItem } from "@/components/activity-log-item"
+import { ActivityListSkeleton } from "@/components/skeletons/table-skeleton"
 import { Button } from "@/components/ui/button"
 import type { ActivityItem } from "@/types/types"
 
@@ -52,6 +53,7 @@ export function ActivityFeed({
         {items.map((item) => (
           <ActivityLogItem key={item.id} log={item} />
         ))}
+        {loading && <ActivityListSkeleton rows={3} />}
       </div>
 
       {!exhausted && (

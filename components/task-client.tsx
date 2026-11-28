@@ -3,7 +3,7 @@
 import { InsertTask, TasksWithAssignees, UserTypeNew, WorkspaceUser } from '@/types/types'
 import { FilterBar } from './filter-bar'
 import { TaskTable } from './task-table'
-import { useState } from 'react'
+import { useState, useTransition } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { Button } from './ui/button'
 import {
@@ -48,6 +48,8 @@ const TaskClient = ({ users, tasksWithAssignees, workspaceUsers, workspaceId, cu
     const [taskCreateOpen, setTaskCreateOpen] = useState(false);
     const [selectedIds, setSelectedIds] = useState<string[]>([]);
     const [bulkLoading, setBulkLoading] = useState(false);
+    const [isPending, startTransition] = useTransition();
+    const [filtersPending, setFiltersPending] = useState(false);
 
     const tasksWithDueInfo = tasksWithAssignees.map(task => ({
         ...task,
@@ -63,7 +65,9 @@ const TaskClient = ({ users, tasksWithAssignees, workspaceUsers, workspaceId, cu
         const params = new URLSearchParams(searchParams.toString())
         if (next <= 1) params.delete("page")
         else params.set("page", String(next))
-        router.push(`${pathname}?${params.toString()}`, { scroll: false })
+        startTransition(() => {
+            router.push(`${pathname}?${params.toString()}`, { scroll: false })
+        })
     }
 
     const toggleSelect = (id: string) => {
@@ -87,7 +91,7 @@ const TaskClient = ({ users, tasksWithAssignees, workspaceUsers, workspaceId, cu
             if (response.success) {
                 toast.success(response.message)
                 setSelectedIds([])
-                router.refresh()
+                startTransition(() => router.refresh())
             } else {
                 toast.error(response.message)
             }
@@ -106,7 +110,7 @@ const TaskClient = ({ users, tasksWithAssignees, workspaceUsers, workspaceId, cu
             if (response.success) {
                 toast.success(response.message)
                 setSelectedIds([])
-                router.refresh()
+                startTransition(() => router.refresh())
             } else {
                 toast.error(response.message)
             }
@@ -125,7 +129,7 @@ const TaskClient = ({ users, tasksWithAssignees, workspaceUsers, workspaceId, cu
 
             if (response.success) {
                 toast.success(response.message)
-                router.refresh()
+                startTransition(() => router.refresh())
             } else {
                 toast.error(response.message)
             }
@@ -156,7 +160,7 @@ const TaskClient = ({ users, tasksWithAssignees, workspaceUsers, workspaceId, cu
                     </Button>
                 }
 
-            <FilterBar users={users} />
+            <FilterBar users={users} onPendingChange={setFiltersPending} />
 
             {currentUserRole !== "member" && selectedIds.length > 0 && (
                 <div className="flex flex-wrap items-center gap-3 rounded-lg border bg-muted/40 px-4 py-3">
@@ -227,6 +231,7 @@ const TaskClient = ({ users, tasksWithAssignees, workspaceUsers, workspaceId, cu
                     setTaskDetailOpen(true)
                 }}
                 tasksWithAssignees={tasksWithDueInfo}
+                loading={isPending || filtersPending}
                 emptyMessage={total > 0 ? "No tasks match these filters." : undefined}
                 selectable={currentUserRole !== "member"}
                 selectedIds={selectedIds}
